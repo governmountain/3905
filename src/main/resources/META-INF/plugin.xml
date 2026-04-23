@@ -1,0 +1,71 @@
+<idea-plugin>
+    <id>com.vuejs.plugin.component-completion</id>
+    <name>Vue.js Component Completion Plugin</name>
+    <version>1.0.0</version>
+    <vendor email="support@vuejs-plugin.com" url="https://github.com/vuejs-plugin">Vue.js Plugin Team</vendor>
+
+    <description><![CDATA[
+        <p>专为Vue.js开发者设计的IntelliJ IDEA插件，提供智能的组件补全、文档提示和开发辅助功能。</p>
+        <h3>主要功能：</h3>
+        <ul>
+            <li>智能组件补全 - 支持Element Plus、Element UI、Ant Design Vue等主流UI组件库</li>
+            <li>属性、事件、卡槽提示 - 根据当前组件类型提供相关的智能提示</li>
+            <li>自动检测组件库 - 自动检测项目使用的组件库，无需手动配置</li>
+            <li>文档提示 - 提供组件库的文档说明</li>
+        </ul>
+    ]]></description>
+
+    <change-notes><![CDATA[
+        <h3>Version 1.0.0</h3>
+        <ul>
+            <li>初始版本发布</li>
+            <li>支持Element Plus、Element UI、Ant Design Vue组件库</li>
+            <li>智能组件补全功能</li>
+            <li>属性、事件、卡槽提示</li>
+            <li>组件库自动检测</li>
+        </ul>
+    ]]></change-notes>
+
+    <idea-version since-build="232" until-build="232.*"/>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>com.intellij.modules.java</depends>
+    <depends>JavaScript</depends>
+    <depends>Vue.js</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <completion.contributor language="JavaScript" implementationClass="com.vuejs.plugin.completion.VueComponentCompletionContributor"/>
+        <completion.contributor language="TypeScript" implementationClass="com.vuejs.plugin.completion.VueComponentCompletionContributor"/>
+        <completion.contributor language="Vue" implementationClass="com.vuejs.plugin.completion.VueComponentCompletionContributor"/>
+        
+        <psi.referenceContributor language="Vue" implementationClass="com.vuejs.plugin.reference.VueComponentReferenceContributor"/>
+        
+        <documentationProvider language="Vue" implementationClass="com.vuejs.plugin.documentation.VueComponentDocumentationProvider"/>
+        <documentationProvider language="JavaScript" implementationClass="com.vuejs.plugin.documentation.VueComponentDocumentationProvider"/>
+        <documentationProvider language="TypeScript" implementationClass="com.vuejs.plugin.documentation.VueComponentDocumentationProvider"/>
+        
+        <projectComponent implementationClass="com.vuejs.plugin.detection.ComponentLibraryDetector"/>
+    </extensions>
+
+    <actions>
+        <group id="VueJsPlugin.Menu" text="Vue.js Component Plugin" description="Vue.js组件插件功能">
+            <action id="VueJsPlugin.DetectLibraries" 
+                    class="com.vuejs.plugin.action.DetectComponentLibrariesAction" 
+                    text="检测组件库" 
+                    description="自动检测项目中使用的UI组件库"/>
+            <separator/>
+            <action id="VueJsPlugin.ShowDocumentation" 
+                    class="com.vuejs.plugin.action.ShowComponentDocumentationAction" 
+                    text="显示组件文档" 
+                    description="显示当前组件的文档信息"/>
+        </group>
+        
+        <add-to-group group-id="EditorPopupMenu" anchor="last" relative-to-action="Generate">
+            <reference ref="VueJsPlugin.Menu"/>
+        </add-to-group>
+        
+        <add-to-group group-id="MainMenu" anchor="last">
+            <reference ref="VueJsPlugin.Menu"/>
+        </add-to-group>
+    </actions>
+</idea-plugin>

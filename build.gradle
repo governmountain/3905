@@ -1,0 +1,65 @@
+plugins {
+    id 'java'
+    id 'org.jetbrains.intellij' version '1.13.3'
+}
+
+group 'com.vuejs.plugin'
+version '1.0.0'
+
+repositories {
+    mavenCentral()
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_11
+    targetCompatibility = JavaVersion.VERSION_11
+}
+
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter-api:5.9.2'
+    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.9.2'
+}
+
+intellij {
+    version = '2023.2'
+    plugins = ['JavaScript', 'Vue.js']
+}
+
+tasks {
+    patchPluginXml {
+        version = '1.0.0'
+        sinceBuild = '232'
+        untilBuild = '232.*'
+        
+        pluginDescription = """
+            <h2>Vue.js 智能组件补全插件</h2>
+            <p>专为Vue.js开发者设计的IntelliJ IDEA插件，提供智能的组件补全、文档提示和开发辅助功能。</p>
+            <h3>主要功能：</h3>
+            <ul>
+                <li>智能组件补全 - 支持Element Plus、Element UI、Ant Design Vue等主流UI组件库</li>
+                <li>属性、事件、卡槽提示 - 根据当前组件类型提供相关的智能提示</li>
+                <li>自动检测组件库 - 自动检测项目使用的组件库，无需手动配置</li>
+                <li>文档提示 - 提供组件库的文档说明</li>
+            </ul>
+        """.stripIndent()
+        
+        changeNotes = """
+            <h3>Version 1.0.0</h3>
+            <ul>
+                <li>初始版本发布</li>
+                <li>支持Element Plus、Element UI、Ant Design Vue组件库</li>
+                <li>智能组件补全功能</li>
+                <li>属性、事件、卡槽提示</li>
+                <li>组件库自动检测</li>
+            </ul>
+        """.stripIndent()
+    }
+    
+    runIde {
+        jvmArgs = ['-Xmx2048m']
+    }
+    
+    test {
+        useJUnitPlatform()
+    }
+}
