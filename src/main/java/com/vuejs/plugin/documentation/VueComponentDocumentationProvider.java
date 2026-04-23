@@ -5,7 +5,9 @@ import com.intellij.openapi.editor.Editor;
 import com.intellij.psi.PsiElement;
 import com.intellij.psi.PsiFile;
 import com.intellij.psi.PsiManager;
+import com.vuejs.plugin.metadata.ComponentExamplesProvider;
 import com.vuejs.plugin.metadata.ComponentMetadataRegistry;
+import com.vuejs.plugin.model.ComponentExample;
 import com.vuejs.plugin.model.ComponentInfo;
 import com.vuejs.plugin.model.ComponentLibrary;
 import com.vuejs.plugin.model.ComponentProperty;
@@ -24,9 +26,100 @@ public class VueComponentDocumentationProvider extends DocumentationProviderEx {
         "(?:@|:|v-on:|v-bind:|#|v-slot:)?([a-zA-Z_][\\w-]*)(?:\\s*=)?"
     );
     
+    private final ComponentMetadataRegistry metadataRegistry = ComponentMetadataRegistry.getInstance();
+    private final ComponentExamplesProvider examplesProvider = ComponentExamplesProvider.getInstance();
+    
     @Override
     public @Nullable String getQuickNavigateInfo(PsiElement element, PsiElement originalElement) {
+        if (element == null) {
+            return null;
+        }
+        
+        PsiFile file = element.getContainingFile();
+        if (file == null) {
+            return null;
+        }
+        
+        String fileName = file.getName();
+        if (!fileName.endsWith(".vue") && 
+            !fileName.endsWith(".js") && 
+            !fileName.endsWith(".ts") &&
+            !fileName.endsWith(".jsx") &&
+            !fileName.endsWith(".tsx")) {
+            return null;
+        }
+        
+        int offset = element.getTextOffset();
+        String fileText = file.getText();
+        
+        String componentName = findComponentAtOffset(fileText, offset);
+        
+        if (componentName != null) {
+            ComponentInfo componentInfo = metadataRegistry.getComponentInfo(componentName);
+            if (componentInfo != null) {
+                return generateQuickInfo(componentInfo);
+            }
+        }
+        
         return null;
+    }
+    
+    private String generateQuickInfo(ComponentInfo componentInfo) {
+        StringBuilder sb = new StringBuilder();
+        
+        sb.append("<html><body style=\"font-family: Arial, sans-serif; font-size: 12px;\">");
+        
+        sb.append("<div style=\"font-weight: bold; font-size: 14px; color: #2c3e50; margin-bottom: 4px;\">");
+        sb.append(componentInfo.getTagName());
+        sb.append(" <span style=\"font-weight: normal; font-size: 11px; color: #7f8c8d;\">(");
+        sb.append(componentInfo.getLibrary().getDisplayName());
+        sb.append(")</span>");
+        sb.append("</div>");
+        
+        sb.append("<div style=\"color: #34495e; margin-bottom: 8px;\">");
+        sb.append(componentInfo.getDescription());
+        sb.append("</div>");
+        
+        sb.append("<div style=\"border-top: 1px solid #ddd; padding-top: 6px; font-size: 11px; color: #7f8c8d;\">");
+        
+        if (!componentInfo.getProperties().isEmpty()) {
+            long requiredCount = componentInfo.getProperties().stream()
+                .filter(ComponentProperty::isRequired)
+                .count();
+            sb.append("<span>属性: </span><span style=\"color: #3498db;\">");
+            sb.append(componentInfo.getProperties().size());
+            sb.append("</span>");
+            if (requiredCount > 0) {
+                sb.append(" <span style=\"color: #e74c3c;\">(必需: ").append(requiredCount).append(")</span>");
+            }
+        }
+        
+        if (!componentInfo.getEvents().isEmpty()) {
+            sb.append(" <span style=\"margin: 0 8px;\">|</span> ");
+            sb.append("<span>事件: </span><span style=\"color: #2980b9;\">");
+            sb.append(componentInfo.getEvents().size());
+            sb.append("</span>");
+        }
+        
+        if (!componentInfo.getSlots().isEmpty()) {
+            sb.append(" <span style=\"margin: 0 8px;\">|</span> ");
+            sb.append("<span>插槽: </span><span style=\"color: #27ae60;\">");
+            sb.append(componentInfo.getSlots().size());
+            sb.append("</span>");
+        }
+        
+        List<ComponentExample> examples = examplesProvider.getExamples(componentInfo.getTagName());
+        if (!examples.isEmpty()) {
+            sb.append(" <span style=\"margin: 0 8px;\">|</span> ");
+            sb.append("<span>示例: </span><span style=\"color: #f39c12;\">");
+            sb.append(examples.size());
+            sb.append("</span>");
+        }
+        
+        sb.append("</div>");
+        sb.append("</body></html>");
+        
+        return sb.toString();
     }
     
     @Override
@@ -453,6 +546,34 @@ public class VueComponentDocumentationProvider extends DocumentationProviderEx {
             sb.append("</tbody></table>");
         }
         
+        List<ComponentExample> examples = examplesProvider.getExamples(componentInfo.getTagName());
+        if (!examples.isEmpty()) {
+            sb.append("<hr style=\"border: 0; border-top: 1px solid #ddd; margin: 12px 0;\"/>");
+            sb.append("<h3 style=\"margin: 0 0 8px 0; font-size: 13px; color: #2c3e50;\">");
+            sb.append("使用示例 <span style=\"font-weight: normal; font-size: 11px; color: #7f8c8d;\">(");
+            sb.append(examples.size()).append(" 个示例)</span></h3>");
+            
+            for (int i = 0; i < examples.size(); i++) {
+                ComponentExample example = examples.get(i);
+                
+                sb.append("<div style=\"margin: 8px 0; padding: 10px; background-color: #fafafa; border: 1px solid #eaecef; border-radius: 4px;\">");
+                
+                sb.append("<div style=\"font-weight: bold; color: #2c3e50; margin-bottom: 6px; padding-bottom: 6px; border-bottom: 1px solid #eaecef;\">");
+                sb.append("📝 ").append(example.getTitle());
+                if (example.getDescription() != null && !example.getDescription().isEmpty()) {
+                    sb.append(" <span style=\"font-weight: normal; font-size: 11px; color: #7f8c8d;\">");
+                    sb.append(" - ").append(example.getDescription()).append("</span>");
+                }
+                sb.append("</div>");
+                
+                sb.append("<pre style=\"margin: 0; padding: 10px; background-color: #282c34; color: #abb2bf; border-radius: 4px; overflow-x: auto; font-size: 11px; line-height: 1.5; white-space: pre-wrap; word-break: break-all;\">");
+                sb.append("<code>").append(escapeHtml(example.getCode())).append("</code>");
+                sb.append("</pre>");
+                
+                sb.append("</div>");
+            }
+        }
+        
         if (componentInfo.getDocumentationUrl() != null) {
             sb.append("<hr style=\"border: 0; border-top: 1px solid #ddd; margin: 12px 0;\"/>");
             sb.append("<p style=\"margin: 5px 0 0 0; font-size: 11px; color: #7f8c8d;\">");
@@ -464,6 +585,18 @@ public class VueComponentDocumentationProvider extends DocumentationProviderEx {
         sb.append("</body></html>");
         
         return sb.toString();
+    }
+    
+    private String escapeHtml(String text) {
+        if (text == null) {
+            return "";
+        }
+        return text
+            .replace("&", "&amp;")
+            .replace("<", "&lt;")
+            .replace(">", "&gt;")
+            .replace("\"", "&quot;")
+            .replace("'", "&#039;");
     }
     
     @Override
