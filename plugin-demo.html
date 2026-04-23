@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vue.js 智能组件补全插件 - 功能演示</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #e0e0e0;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            padding: 40px 20px;
+            margin-bottom: 40px;
+        }
+        
+        header h1 {
+            font-size: 2.5em;
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf, #ff006e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.2em;
+            color: #a0a0a0;
+        }
+        
+        .feature-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .feature-title {
+            font-size: 1.5em;
+            color: #00d4ff;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .feature-title::before {
+            content: "✨";
+        }
+        
+        .demo-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 20px;
+        }
+        
+        @media (max-width: 1000px) {
+            .demo-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .demo-box {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .demo-header {
+            background: linear-gradient(90deg, #2d2d2d, #1e1e1e);
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .demo-dots {
+            display: flex;
+            gap: 6px;
+        }
+        
+        .dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+        
+        .dot.red { background: #ff5f56; }
+        .dot.yellow { background: #ffbd2e; }
+        .dot.green { background: #27ca40; }
+        
+        .demo-title {
+            margin-left: 15px;
+            font-size: 0.9em;
+            color: #888;
+        }
+        
+        .demo-content {
+            padding: 20px;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+        
+        .code-line {
+            margin-bottom: 2px;
+        }
+        
+        .tag { color: #569cd6; }
+        .attr-name { color: #9cdcfe; }
+        .attr-value { color: #ce9178; }
+        .text { color: #d4d4d4; }
+        .comment { color: #6a9955; }
+        .event { color: #c586c0; }
+        .slot { color: #4ec9b0; }
+        
+        .quick-info-popup {
+            background: #252526;
+            border: 1px solid #3c3c3c;
+            border-radius: 4px;
+            padding: 10px 14px;
+            margin-top: 10px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            max-width: 500px;
+            position: relative;
+        }
+        
+        .quick-info-popup::before {
+            content: "";
+            position: absolute;
+            top: -8px;
+            left: 30px;
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            border-bottom: 8px solid #252526;
+        }
+        
+        .quick-info-title {
+            font-size: 1.1em;
+            color: #569cd6;
+            font-weight: bold;
+            margin-bottom: 6px;
+        }
+        
+        .quick-info-library {
+            font-size: 0.85em;
+            color: #858585;
+            margin-bottom: 8px;
+        }
+        
+        .quick-info-desc {
+            color: #d4d4d4;
+            margin-bottom: 8px;
+            font-size: 0.9em;
+        }
+        
+        .quick-info-stats {
+            border-top: 1px solid #3c3c3c;
+            padding-top: 8px;
+            font-size: 0.85em;
+            color: #858585;
+        }
+        
+        .stat-item {
+            display: inline-block;
+            margin-right: 15px;
+        }
+        
+        .stat-value {
+            color: #007acc;
+            font-weight: bold;
+        }
+        
+        .stat-value.required {
+            color: #f44747;
+        }
+        
+        .stat-value.examples {
+            color: #dcdcaa;
+        }
+        
+        .full-doc-popup {
+            background: #1e1e1e;
+            border: 1px solid #454545;
+            border-radius: 6px;
+            padding: 0;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .doc-header {
+            background: #252526;
+            padding: 12px 16px;
+            border-bottom: 1px solid #3c3c3c;
+            position: sticky;
+            top: 0;
+        }
+        
+        .doc-title {
+            font-size: 1.2em;
+            color: #569cd6;
+            font-weight: bold;
+        }
+        
+        .doc-library {
+            font-size: 0.85em;
+            color: #858585;
+        }
+        
+        .doc-content {
+            padding: 16px;
+        }
+        
+        .doc-section {
+            margin-bottom: 20px;
+        }
+        
+        .doc-section-title {
+            font-size: 1em;
+            color: #569cd6;
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #3c3c3c;
+        }
+        
+        .doc-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9em;
+        }
+        
+        .doc-table th,
+        .doc-table td {
+            padding: 8px 12px;
+            text-align: left;
+            border: 1px solid #3c3c3c;
+        }
+        
+        .doc-table th {
+            background: #2d2d2d;
+            color: #569cd6;
+            font-weight: normal;
+        }
+        
+        .doc-table td {
+            color: #d4d4d4;
+        }
+        
+        .required-mark {
+            color: #f44747;
+            font-weight: bold;
+        }
+        
+        .code-block {
+            background: #1e1e1e;
+            border: 1px solid #3c3c3c;
+            border-radius: 4px;
+            padding: 12px 16px;
+            margin: 10px 0;
+            font-family: 'Consolas', monospace;
+            font-size: 0.9em;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+        
+        .example-box {
+            background: #252526;
+            border: 1px solid #3c3c3c;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+        
+        .example-header {
+            background: #2d2d2d;
+            padding: 10px 15px;
+            border-bottom: 1px solid #3c3c3c;
+        }
+        
+        .example-title {
+            color: #569cd6;
+            font-weight: bold;
+        }
+        
+        .example-desc {
+            color: #858585;
+            font-size: 0.85em;
+            margin-top: 4px;
+        }
+        
+        .example-code {
+            padding: 12px 15px;
+            background: #1e1e1e;
+            font-family: 'Consolas', monospace;
+            font-size: 0.85em;
+            line-height: 1.6;
+            color: #abb2bf;
+        }
+        
+        .keyword { color: #c586c0; }
+        .string { color: #ce9178; }
+        .function { color: #dcdcaa; }
+        .variable { color: #9cdcfe; }
+        .number { color: #b5cea8; }
+        .boolean { color: #569cd6; }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+        
+        .feature-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(0, 212, 255, 0.3);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.1);
+        }
+        
+        .feature-icon {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+        }
+        
+        .feature-card h3 {
+            color: #00d4ff;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+        
+        .feature-card p {
+            color: #a0a0a0;
+            font-size: 0.95em;
+        }
+        
+        .run-info {
+            background: linear-gradient(90deg, rgba(0, 212, 255, 0.1), rgba(123, 44, 191, 0.1));
+            border-radius: 12px;
+            padding: 25px;
+            margin-top: 40px;
+            border: 1px solid rgba(0, 212, 255, 0.2);
+        }
+        
+        .run-info h3 {
+            color: #00d4ff;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .run-info h3::before {
+            content: "🚀";
+        }
+        
+        .run-info p {
+            color: #a0a0a0;
+            margin-bottom: 10px;
+        }
+        
+        .run-info code {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 4px 10px;
+            border-radius: 4px;
+            color: #ce9178;
+            font-family: 'Consolas', monospace;
+        }
+        
+        .run-info ul {
+            margin-left: 20px;
+            color: #a0a0a0;
+        }
+        
+        .run-info li {
+            margin-bottom: 8px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 30px;
+            margin-top: 50px;
+            color: #666;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Vue.js 智能组件补全插件</h1>
+            <p>专为 Vue.js 开发者设计的 IntelliJ IDEA 插件 - 功能演示</p>
+        </header>
+        
+        <div class="feature-section">
+            <h2 class="feature-title">悬停快速信息 (Quick Info)</h2>
+            <p style="margin-bottom: 20px; color: #a0a0a0;">当鼠标悬停在组件标签上时，会显示简洁的快速信息</p>
+            
+            <div class="demo-container">
+                <div class="demo-box">
+                    <div class="demo-header">
+                        <div class="demo-dots">
+                            <div class="dot red"></div>
+                            <div class="dot yellow"></div>
+                            <div class="dot green"></div>
+                        </div>
+                        <span class="demo-title">HelloWorld.vue - 代码编辑器</span>
+                    </div>
+                    <div class="demo-content">
+                        <div class="code-line">
+                            <span class="tag">&lt;template</span><span class="tag">&gt;</span>
+                        </div>
+                        <div class="code-line">
+                            <span class="text">  &lt;</span><span class="tag">div</span><span class="text">&gt;</span>
+                        </div>
+                        <div class="code-line">
+                            <span class="text">    &lt;</span><span class="tag" id="hover-target">el-button</span>
+                            <span class="attr-name"> type</span><span class="text">=</span><span class="attr-value">"primary"</span>
+                            <span class="attr-name"> size</span><span class="text">=</span><span class="attr-value">"large"</span>
+                            <span class="text">&gt;</span>
+                        </div>
+                        <div class="code-line">
+                            <span class="text">      点击我</span>
+                        </div>
+                        <div class="code-line">
+                            <span class="text">    &lt;/</span><span class="tag">el-button</span><span class="text">&gt;</span>
+                        </div>
+                        <div class="code-line">
+                            <span class="text">  &lt;/</span><span class="tag">div</span><span class="text">&gt;</span>
+                        </div>
+                        <div class="code-line">
+                            <span class="tag">&lt;/template</span><span class="tag">&gt;</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="demo-box">
+                    <div class="demo-header">
+                        <div class="demo-dots">
+                            <div class="dot red"></div>
+                            <div class="dot yellow"></div>
+                            <div class="dot green"></div>
+                        </div>
+                        <span class="demo-title">Quick Info 弹窗</span>
+                    </div>
+                    <div class="demo-content" style="padding: 30px;">
+                        <div class="quick-info-popup">
+                            <div class="quick-info-title">el-button</div>
+                            <div class="quick-info-library">(Element Plus 组件库)</div>
+                            <div class="quick-info-desc">基础按钮组件，提供不同的类型、尺寸和状态</div>
+                            <div class="quick-info-stats">
+                                <span class="stat-item">属性: <span class="stat-value">10</span> <span class="stat-value required">(必需: 0)</span></span>
+                                <span class="stat-item">事件: <span class="stat-value">1</span></span>
+                                <span class="stat-item">插槽: <span class="stat-value">2</span></span>
+                                <span class="stat-item">示例: <span class="stat-value examples">4</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="feature-section">
+            <h2 class="feature-title">详细文档 (Full Documentation)</h2>
+            <p style="margin-bottom: 20px; color: #a0a0a0;">按 F1 或 Ctrl+Q 查看完整的组件文档，包含属性、事件、插槽和使用示例</p>
+            
+            <div class="full-doc-popup">
+                <div class="doc-header">
+                    <div class="doc-title">el-button</div>
+                    <div class="doc-library">Element Plus 组件</div>
+                </div>
+                <div class="doc-content">
+                    <div class="doc-section">
+                        <p style="color: #d4d4d4; margin-bottom: 15px;">基础按钮组件，提供不同的类型、尺寸和状态</p>
+                    </div>
+                    
+                    <div class="doc-section">
+                        <div class="doc-section-title">属性 (Properties)</div>
+                        <table class="doc-table">
+                            <thead>
+                                <tr>
+                                    <th>属性名</th>
+                                    <th>类型</th>
+                                    <th>默认值</th>
+                                    <th>描述</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="tag">type</span></td>
+                                    <td>string</td>
+                                    <td>"default"</td>
+                                    <td>按钮类型 (primary, success, warning, danger, info, text)</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="tag">size</span></td>
+                                    <td>string</td>
+                                    <td>-</td>
+                                    <td>按钮尺寸 (large, default, small)</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="tag">plain</span></td>
+                                    <td>boolean</td>
+                                    <td>false</td>
+                                    <td>是否为朴素按钮</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="tag">loading</span></td>
+                                    <td>boolean</td>
+                                    <td>false</td>
+                                    <td>是否为加载中状态</td>
+                                </tr>
+                                <tr>
+                                    <td><span class="tag">disabled</span></td>
+                                    <td>boolean</td>
+                                    <td>false</td>
+                                    <td>是否禁用</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="doc-section">
+                        <div class="doc-section-title">事件 (Events)</div>
+                        <table class="doc-table">
+                            <thead>
+                                <tr>
+                                    <th>事件名</th>
+                                    <th>参数</th>
+                                    <th>描述</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span class="event">@click</span></td>
+                                    <td>event: MouseEvent</td>
+                                    <td>点击按钮时触发</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <div class="doc-section">
+                        <div class="doc-section-title">使用示例 (Examples) - 4 个示例</div>
+                        
+                        <div class="example-box">
+                            <div class="example-header">
+                                <div class="example-title">📝 基础用法</div>
+                                <div class="example-desc">各种类型的按钮展示</div>
+                            </div>
+                            <div class="example-code">
+<span class="tag">&lt;template</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;el-button</span><span class="tag">&gt;</span>默认按钮<span class="tag">&lt;/el-button</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;el-button</span> <span class="attr-name">type</span><span class="text">=</span><span class="attr-value">"primary"</span><span class="tag">&gt;</span>主要按钮<span class="tag">&lt;/el-button</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;el-button</span> <span class="attr-name">type</span><span class="text">=</span><span class="attr-value">"success"</span><span class="tag">&gt;</span>成功按钮<span class="tag">&lt;/el-button</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;el-button</span> <span class="attr-name">type</span><span class="text">=</span><span class="attr-value">"warning"</span><span class="tag">&gt;</span>警告按钮<span class="tag">&lt;/el-button</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;el-button</span> <span class="attr-name">type</span><span class="text">=</span><span class="attr-value">"danger"</span><span class="tag">&gt;</span>危险按钮<span class="tag">&lt;/el-button</span><span class="tag">&gt;</span>
+<span class="tag">&lt;/template</span><span class="tag">&gt;</span>
+                            </div>
+                        </div>
+                        
+                        <div class="example-box">
+                            <div class="example-header">
+                                <div class="example-title">📝 加载状态</div>
+                                <div class="example-desc">使用 loading 属性设置加载中状态</div>
+                            </div>
+                            <div class="example-code">
+<span class="tag">&lt;template</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;el-button</span> 
+    <span class="attr-name">type</span><span class="text">=</span><span class="attr-value">"primary"</span> 
+    <span class="attr-name">:loading</span><span class="text">=</span><span class="boolean">loading</span>
+    <span class="event">@click</span><span class="text">=</span><span class="function">submitForm</span><span class="text">&gt;</span>
+    提交
+  <span class="tag">&lt;/el-button</span><span class="tag">&gt;</span>
+<span class="tag">&lt;/template</span><span class="tag">&gt;</span>
+
+<span class="tag">&lt;script setup</span><span class="tag">&gt;</span>
+<span class="keyword">import</span> <span class="variable">ref</span> <span class="keyword">from</span> <span class="string">'vue'</span>
+<span class="keyword">import</span> <span class="variable">ElMessage</span> <span class="keyword">from</span> <span class="string">'element-plus'</span>
+
+<span class="keyword">const</span> <span class="variable">loading</span> = <span class="function">ref</span>(<span class="boolean">false</span>)
+
+<span class="keyword">const</span> <span class="function">submitForm</span> = <span class="keyword">async</span> () =&gt; {
+  <span class="variable">loading</span>.<span class="function">value</span> = <span class="boolean">true</span>
+  <span class="keyword">try</span> {
+    <span class="keyword">await</span> <span class="keyword">new</span> <span class="function">Promise</span>(<span class="function">resolve</span> =&gt; <span class="function">setTimeout</span>(<span class="function">resolve</span>, <span class="number">2000</span>))
+    <span class="variable">ElMessage</span>.<span class="function">success</span>(<span class="string">'提交成功！'</span>)
+  } <span class="keyword">finally</span> {
+    <span class="variable">loading</span>.<span class="function">value</span> = <span class="boolean">false</span>
+  }
+}
+<span class="tag">&lt;/script</span><span class="tag">&gt;</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="feature-section">
+            <h2 class="feature-title">智能代码补全 (Code Completion)</h2>
+            <p style="margin-bottom: 20px; color: #a0a0a0;">输入时自动提示组件、属性、事件和插槽</p>
+            
+            <div class="demo-container">
+                <div class="demo-box">
+                    <div class="demo-header">
+                        <div class="demo-dots">
+                            <div class="dot red"></div>
+                            <div class="dot yellow"></div>
+                            <div class="dot green"></div>
+                        </div>
+                        <span class="demo-title">组件标签补全</span>
+                    </div>
+                    <div class="demo-content">
+                        <div class="code-line">
+                            <span class="tag">&lt;template</span><span class="tag">&gt;</span>
+                        </div>
+                        <div class="code-line">
+                            <span class="text">  &lt;</span><span class="tag">el-butt</span><span class="text">▌</span>
+                        </div>
+                        <div class="code-line">
+                            <span class="text">    </span><span class="comment">// 自动提示: el-button, el-checkbox, el-col...</span>
+                        </div>
+                        <div class="code-line">
+                            <span class="tag">&lt;/template</span><span class="tag">&gt;</span>
+                        </div>
+                        
+                        <div style="margin-top: 15px; padding: 10px; background: rgba(0,0,0,0.3); border-radius: 4px; font-size: 12px;">
+                            <div style="color: #569cd6; margin-bottom: 5px;">💡 补全提示:</div>
+                            <div style="color: #ce9178;">el-button</div>
+                            <div style="color: #858585; font-size: 0.9em;">Element Plus - 基础按钮组件</div>
+                            <div style="color: #ce9178; margin-top: 5px;">el-checkbox</div>
+                            <div style="color: #858585; font-size: 0.9em;">Element Plus - 多选框组件</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="demo-box">
+                    <div class="demo-header">
+                        <div class="demo-dots">
+                            <div class="dot red"></div>
+                            <div class="dot yellow"></div>
+                            <div class="dot green"></div>
+                        </div>
+                        <span class="demo-title">属性/事件/插槽补全</span>
+                    </div>
+                    <div class="demo-content">
+                        <div class="code-line">
+                            <span class="tag">&lt;template</span><span class="tag">&gt;</span>
+                        </div>
+                        <div class="code-line">
+                            <span class="text">  &lt;</span><span class="tag">el-button</span>
+                            <span class="attr-name"> typ</span><span class="text">▌</span>
+                        </div>
+                        <div class="code-line">
+                            <span class="text">  &lt;</span><span class="tag">el-input</span>
+                            <span class="event"> @cl</span><span class="text">▌</span>
+                        </div>
+                        <div class="code-line">
+                            <span class="text">  &lt;</span><span class="tag">template</span>
+                            <span class="slot"> #he</span><span class="text">▌</span>
+                        </div>
+                        <div class="code-line">
+                            <span class="tag">&lt;/template</span><span class="tag">&gt;</span>
+                        </div>
+                        
+                        <div style="margin-top: 15px; padding: 10px; background: rgba(0,0,0,0.3); border-radius: 4px; font-size: 12px;">
+                            <div style="color: #9cdcfe;">type</div>
+                            <div style="color: #858585;">string - 按钮类型 (可选: primary, success, warning...)</div>
+                            <div style="color: #c586c0; margin-top: 8px;">@click</div>
+                            <div style="color: #858585;">event: MouseEvent - 点击事件</div>
+                            <div style="color: #4ec9b0; margin-top: 8px;">#header</div>
+                            <div style="color: #858585;">插槽 - 头部内容</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="feature-section">
+            <h2 class="feature-title">核心功能特性</h2>
+            
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🎯</div>
+                    <h3>智能组件补全</h3>
+                    <p>自动提示 Element Plus、Element UI、Ant Design Vue 等主流 UI 组件库的组件标签、属性、事件和插槽</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">📚</div>
+                    <h3>实时文档提示</h3>
+                    <p>悬停或选中时显示详细的组件文档，包括属性说明、参数类型、默认值和使用示例</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">🔍</div>
+                    <h3>自动组件库检测</h3>
+                    <p>自动扫描项目依赖，检测使用的 UI 组件库，无需手动配置，开箱即用</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3>快速信息展示</h3>
+                    <p>鼠标悬停时显示简洁的快速信息，包含组件描述、属性/事件/插槽数量统计</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">💡</div>
+                    <h3>使用示例代码</h3>
+                    <p>内置丰富的使用示例，涵盖基础用法、高级技巧和常见场景的最佳实践</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">🎨</div>
+                    <h3>美观的文档格式</h3>
+                    <p>HTML 格式的精美文档展示，代码高亮，表格清晰，阅读体验极佳</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="run-info">
+            <h3>如何运行测试这个插件</h3>
+            <p>由于当前环境没有安装 Gradle，你需要先安装 Gradle 或使用 IntelliJ IDEA 来运行：</p>
+            
+            <ul>
+                <li><strong>方式一：安装 Gradle</strong>
+                    <p>下载并安装 Gradle 后，在项目目录运行：<code>gradlew runIde</code></p>
+                </li>
+                <li><strong>方式二：使用 IntelliJ IDEA</strong>
+                    <p>1. 用 IntelliJ IDEA 打开项目</p>
+                    <p>2. 等待 Gradle 同步完成</p>
+                    <p>3. 在 Gradle 面板找到 <code>Tasks → intellij → runIde</code></p>
+                    <p>4. 双击运行，将启动一个带有插件的 IDEA 沙盒环境</p>
+                </li>
+                <li><strong>方式三：构建插件包</strong>
+                    <p>运行 <code>gradlew buildPlugin</code> 后，在 <code>build/distributions</code> 目录下会生成可安装的 zip 包</p>
+                </li>
+            </ul>
+        </div>
+        
+        <footer>
+            <p>Vue.js 智能组件补全插件 - 让 Vue 开发更高效</p>
+            <p style="margin-top: 10px;">支持 IntelliJ IDEA 2023.2+</p>
+        </footer>
+    </div>
+</body>
+</html>
